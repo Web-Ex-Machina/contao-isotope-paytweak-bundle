@@ -1,6 +1,17 @@
 # CHANGELOG
 Main changes and versions about Isotope Paytweak bundle
 
+## 2.0 - 2026-XX-XX
+* Contao 5.7, Isotope 3, PHP 8.3
+* Payment ported to the Isotope 3 checkout API (`#[AsPayment]`, transaction statuses, rule builder)
+* New webhook `/_paytweak/webhook` (replaces the Isotope postsale URL), handled under the transaction lock
+* Paytweak PHP wrapper replaced by a Symfony HttpClient client (TLS verified)
+* The Isotope transaction ID is the Paytweak `order_id`
+* Isotope "debug" setting replaces the DEV/PROD field
+* Keys encrypted with libsodium, `plenta/contao-encryption` dropped (keys must be typed again)
+* Customer is redirected to Paytweak at once, `mod_wem_iso_paytweak_payment_form` removed
+* PHPUnit tests, PHPStan, GitHub CI
+
 ## 1.2 - 2026-12-28
 * Security: payment notification is now checked against Paytweak API (`GET links?order_id=`): link must be paid with the order amount
 * Security: SSL certificate is now verified on every API call

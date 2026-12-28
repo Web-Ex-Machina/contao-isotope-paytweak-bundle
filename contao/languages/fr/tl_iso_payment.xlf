@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.1">
+  <file datatype="php" original="contao/languages/fr/tl_iso_payment.php" source-language="en" target-language="fr">
+    <body>
+      <trans-unit id="tl_iso_payment.config_paytweak_legend">
+        <source>Paytweak settings</source>
+        <target>Paramètres Paytweak</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_public.0">
+        <source>Public key (production)</source>
+        <target>Clé publique (production)</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_public.1">
+        <source>Paytweak public key for api.paytweak.com.</source>
+        <target>Clé publique Paytweak pour api.paytweak.com.</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_private.0">
+        <source>Private key (production)</source>
+        <target>Clé privée (production)</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_private.1">
+        <source>Paytweak private key for api.paytweak.com.</source>
+        <target>Clé privée Paytweak pour api.paytweak.com.</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_public_dev.0">
+        <source>Public key (sandbox)</source>
+        <target>Clé publique (bac à sable)</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_public_dev.1">
+        <source>Paytweak public key for api.paytweak.dev, used when debug mode is on.</source>
+        <target>Clé publique Paytweak pour api.paytweak.dev, utilisée en mode debug.</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_private_dev.0">
+        <source>Private key (sandbox)</source>
+        <target>Clé privée (bac à sable)</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_private_dev.1">
+        <source>Paytweak private key for api.paytweak.dev, used when debug mode is on.</source>
+        <target>Clé privée Paytweak pour api.paytweak.dev, utilisée en mode debug.</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_scenario.0">
+        <source>Scenario</source>
+        <target>Scénario</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_scenario.1">
+        <source>Paytweak scenario ID (production only).</source>
+        <target>Identifiant du scénario Paytweak (production uniquement).</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
