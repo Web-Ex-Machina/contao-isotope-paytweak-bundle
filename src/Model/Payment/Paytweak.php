@@ -113,8 +113,8 @@ class Paytweak extends Postsale implements IsotopePostsale
     {
         // Filter requests from Paytweak, we only want PAYMENT requests
         $args = $this->getBodyFromRequest();
-        if ('PAYMENT' !== $args['notice']) {
-            return;
+        if (!\is_array($args) || 'PAYMENT' !== ($args['notice'] ?? null)) {
+            return null;
         }
 
         // Retrieve order ID
@@ -144,27 +144,32 @@ class Paytweak extends Postsale implements IsotopePostsale
             $this->getVars($objOrder);
             $args = $this->getBodyFromRequest();
 
-            // Process payment
-            if ($this->isPaymentOk()) {
-                $this->addLog('CGI 1: Payment OK with transaction_id - ' . $args['transaction_id']);
+            if ($this->order->isCheckoutComplete()) {
+                $this->addLog('CGI 1: Order ' . $this->order->getId() . ' already checked out, notification ignored');
 
-                if ($this->order->checkout()) {
-                    $this->order->setDatePaid(time());
-                    $this->order->updateOrderStatus($this->new_order_status);
-                    $this->addLog('CGI 2: Order marked as checked out with new status: ' . $this->new_order_status);
-                } else {
-                    throw new Exception('Something went wrong when checking out order with valid payment');
-                }
+                return;
+            }
+
+            // Refused payment: keep the order open so the customer can retry
+            if (!$this->isPaymentOk()) {
+                $this->addLog('CGI 1: Payment KO with status - ' . ($args['status'] ?? '') . ' and reason - ' . ($args['reason'] ?? ''));
+
+                return;
+            }
+
+            // The notification is not signed, so ask Paytweak for the real status
+            if (!$this->isPaymentConfirmedByApi((string) $args['order_id'])) {
+                throw new Exception('Payment for order_id ' . $args['order_id'] . ' not confirmed by Paytweak API');
+            }
+
+            $this->addLog('CGI 1: Payment OK with transaction_id - ' . ($args['transaction_id'] ?? ''));
+
+            if ($this->order->checkout()) {
+                $this->order->setDatePaid(time());
+                $this->order->updateOrderStatus($this->new_order_status);
+                $this->addLog('CGI 2: Order marked as checked out with new status: ' . $this->new_order_status);
             } else {
-                $this->addLog('CGI 1: Payment KO with status - ' . $args['status'] . ' and reason - ' . $args['reason']);
-                if (null === $this->order->getConfig()) {
-                    throw new Exception('Config for Order ID ' . $this->order->getId() . ' not found');
-                } elseif ($this->order->checkout()) {
-                    $this->order->updateOrderStatus($this->order->getConfig()->orderstatus_error);
-                    $this->addLog('CGI 2 : Order marked as checked out with new status: ' . $this->order->getConfig()->orderstatus_error);
-                } else {
-                    throw new Exception('Something went wrong when checking out order with invalid payment');
-                }
+                throw new Exception('Something went wrong when checking out order with valid payment');
             }
         } catch(Exception $e) {
             $this->addLog('CGI error: ' . $e->getMessage());
@@ -276,7 +281,56 @@ class Paytweak extends Postsale implements IsotopePostsale
     protected function isPaymentOk()
     {
         $args = $this->getBodyFromRequest();
-        return 5 === (int) $args['status'] || 9 === (int) $args['status'];
+        return 5 === (int) ($args['status'] ?? 0) || 9 === (int) ($args['status'] ?? 0);
+    }
+
+    /**
+     * Ask Paytweak API if the link for this order_id is paid with the order amount
+     *
+     * @param  string $orderId Paytweak order_id (Isotope ID + timestamp)
+     *
+     * @return boolean
+     */
+    protected function isPaymentConfirmedByApi(string $orderId): bool
+    {
+        // order_id must belong to the order we are processing
+        if ((string) $this->order->getId() !== explode('_', $orderId)[0]) {
+            $this->addLog('CGI check: order_id ' . $orderId . ' does not match order ' . $this->order->getId());
+
+            return false;
+        }
+
+        $this->wrapper = $this->getWrapper();
+        $this->wrapper->api_connect();
+
+        $r = (array) json_decode($this->wrapper->get_message(), true);
+        if ('OK' !== ($r['code'] ?? null)) {
+            $this->addLog('CGI check: API connection failed - ' . ($r['message'] ?? ''));
+
+            return false;
+        }
+
+        $this->wrapper->api_get_method('links', ['order_id' => $orderId]);
+        $links = (array) json_decode($this->wrapper->get_message(), true);
+
+        foreach ($links as $link) {
+            if (!\is_array($link) || ($link['order_id'] ?? null) !== $orderId) {
+                continue;
+            }
+
+            $paidAmount = $link['payment_info']['paid_amount'] ?? null;
+
+            if ('1' === (string) ($link['paid'] ?? '')
+                && null !== $paidAmount
+                && abs((float) $paidAmount - (float) $this->amount) < 0.01
+            ) {
+                return true;
+            }
+
+            $this->addLog('CGI check: link ' . ($link['id'] ?? '') . ' not paid or wrong amount (' . $paidAmount . ' / ' . $this->amount . ')');
+        }
+
+        return false;
     }
 
     /**
@@ -296,7 +350,9 @@ class Paytweak extends Postsale implements IsotopePostsale
      */
     private function getBodyFromRequest()
     {
-        return json_decode($this->getRequest()->getContent(), true);
+        $body = json_decode($this->getRequest()->getContent(), true);
+
+        return \is_array($body) ? $body : [];
     }
 
     /**
@@ -318,10 +374,12 @@ class Paytweak extends Postsale implements IsotopePostsale
         // Retrieve Encyption service
         $encryptionService = System::getContainer()->get('plenta.encryption');
 
+        $isDev = 'DEV' === $this->payment->paytweak_mode;
+
         // Retrieve Paytweak Wrapper
         return new WrapperOverride(
-            $encryptionService->decrypt('DEV' === $this->payment->paytweak_key_private ? $this->payment->paytweak_key_public_dev : $this->payment->paytweak_key_public),
-            $encryptionService->decrypt('DEV' === $this->payment->paytweak_key_private ? $this->payment->paytweak_key_private_dev : $this->payment->paytweak_key_private),
+            $encryptionService->decrypt($isDev ? $this->payment->paytweak_key_public_dev : $this->payment->paytweak_key_public),
+            $encryptionService->decrypt($isDev ? $this->payment->paytweak_key_private_dev : $this->payment->paytweak_key_private),
             $this->payment->paytweak_mode
         );
     }

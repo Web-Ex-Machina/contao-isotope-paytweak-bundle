@@ -1,6 +1,9 @@
 # Isotope Paytweak Interface
 This bundle adds support for payment interface Paytweak to Isotope ecommerce bundle.
 
+## Security warning (versions before 1.2)
+Versions 1.0 and 1.1 trust the Paytweak notification without checking it, ignore the SSL certificate, never use the `dev` keys, and check out the order when payment is refused. An attacker can mark an order paid without paying. **Update to 1.2 or later.**
+
 ## Install
 Use composer to install this bundle: `composer require webexmachina/contao-isotope-paytweak-bundle`
 
@@ -16,7 +19,7 @@ Note that we added a namespace in order to use the library without having to use
 Check usage section below.
 
 ## Bundle configuration
-You just have to create a new Isotope Payment and fill the public and private keys provided by Paytweak. Since those keys are linked to a dev/prod account, there is no settings for the payment environment required.
+Create a new Isotope Payment, fill the `prod` and `dev` public/private keys provided by Paytweak, then pick the mode. `DEV` uses the dev keys and `api.paytweak.dev`, `PROD` uses the prod keys and `api.paytweak.com`.
 
 ## Bundle usage
 This section explains how to use the bundle and more precisely the Paytweak features. If a feature, listed in Paytweak API, is not documented here, assume it is not included inside this bundle. You can request it with an issue in Github.
@@ -31,5 +34,5 @@ You can find test payment cards here: [https://docs.axepta.bnpparibas/display/DO
 * Add a setting to display the QRCode, the link, or both
 * Put Paytweak vars (status) in class constants to make it easier to understand 
 
-## To discuss
-* Should we checkout the order when the payment is invalid? Because it locks the order and user should recreate the same cart to retry an order in that case. But at the same time, we have the "definitive" order number to make it easier to identify payments.
+## Payment validation
+Paytweak notifications are not signed. On a `PAYMENT` notice with status 5 or 9, the bundle calls `GET links?order_id=...` and checks out the order only if the link is `paid` and `payment_info.paid_amount` equals the order total. A refused payment leaves the order open, so the customer can retry.
