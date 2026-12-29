@@ -1,6 +1,11 @@
-<?xml version="1.0" ?><xliff version="1.1">
-  <file datatype="php" original="system/modules/isotope/languages/en/default.php" source-language="en" target-language="en">
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.1">
+  <file datatype="php" original="contao/languages/en/default.php" source-language="en">
     <body>
+      <trans-unit id="WEMPAYTWEAK.ERR.default">
+        <source>The payment could not be started, please try again later.</source>
+        <target>The payment could not be started, please try again later.</target>
+      </trans-unit>
       <trans-unit id="WEMPAYTWEAK.ERR.401.message">
         <source>LIMIT EXCEEDED</source>
         <target>LIMIT EXCEEDED</target>

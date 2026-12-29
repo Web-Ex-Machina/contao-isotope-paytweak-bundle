@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.1">
+  <file datatype="php" original="contao/languages/en/tl_iso_payment.php" source-language="en">
+    <body>
+      <trans-unit id="tl_iso_payment.config_paytweak_legend">
+        <source>Paytweak settings</source>
+        <target>Paytweak settings</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_public.0">
+        <source>Public key (production)</source>
+        <target>Public key (production)</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_public.1">
+        <source>Paytweak public key for api.paytweak.com.</source>
+        <target>Paytweak public key for api.paytweak.com.</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_private.0">
+        <source>Private key (production)</source>
+        <target>Private key (production)</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_private.1">
+        <source>Paytweak private key for api.paytweak.com.</source>
+        <target>Paytweak private key for api.paytweak.com.</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_public_dev.0">
+        <source>Public key (sandbox)</source>
+        <target>Public key (sandbox)</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_public_dev.1">
+        <source>Paytweak public key for api.paytweak.dev, used when debug mode is on.</source>
+        <target>Paytweak public key for api.paytweak.dev, used when debug mode is on.</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_private_dev.0">
+        <source>Private key (sandbox)</source>
+        <target>Private key (sandbox)</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_key_private_dev.1">
+        <source>Paytweak private key for api.paytweak.dev, used when debug mode is on.</source>
+        <target>Paytweak private key for api.paytweak.dev, used when debug mode is on.</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_scenario.0">
+        <source>Scenario</source>
+        <target>Scenario</target>
+      </trans-unit>
+      <trans-unit id="tl_iso_payment.paytweak_scenario.1">
+        <source>Paytweak scenario ID (production only).</source>
+        <target>Paytweak scenario ID (production only).</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
